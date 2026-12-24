@@ -17,9 +17,17 @@ import { HUD } from '../ui/HUD.js';
 export class Game {
   constructor(canvas) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.basePixelRatio = Math.min(devicePixelRatio, 2);
+    this.qualityScale = 1;
+    this.renderer.setPixelRatio(this.basePixelRatio);
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    // Shadow map refreshes ~1x/sec instead of every frame: the sun moves
+    // slowly and most casters are static, so this is invisible in play but
+    // halves the draw cost on weak GPUs / software rendering.
+    this.renderer.shadowMap.autoUpdate = false;
+    this.renderer.shadowMap.needsUpdate = true;
+    this.shadowTimer = 0;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.12;
     this.scene = new THREE.Scene();
@@ -46,7 +54,7 @@ export class Game {
     this.sun.castShadow = true;
     this.sun.shadow.radius = 1; // soft edges (larger values tank fill rate)
     this.sun.shadow.bias = -0.0004;
-    this.sun.shadow.mapSize.set(768, 768);
+    this.sun.shadow.mapSize.set(512, 512);
     this.sun.shadow.camera.left = -70; this.sun.shadow.camera.right = 70;
     this.sun.shadow.camera.top = 70; this.sun.shadow.camera.bottom = -70;
     this.sun.shadow.camera.far = 320;
@@ -97,9 +105,34 @@ export class Game {
     this.quests.start(0);
   }
   frame() {
-    const dt = Math.min(this.clock.getDelta(), 0.1);
-    this.time += dt;
-    this.step(dt);
+    const rawDt = this.clock.getDelta();
+    this.shadowTimer += rawDt;
+    if (this.shadowTimer > 1.0) {
+      this.shadowTimer = 0;
+      this.renderer.shadowMap.needsUpdate = true;
+    }
+    // Adaptive resolution: if frames run long (weak GPU / software
+    // rendering), render smaller and upscale; recover when headroom returns.
+    if (rawDt > 0.09 && this.qualityScale > 0.5) {
+      this.qualityScale = Math.max(0.5, this.qualityScale - 0.25);
+      this.renderer.setPixelRatio(this.basePixelRatio * this.qualityScale);
+      this.resize();
+    } else if (rawDt < 0.02 && this.qualityScale < 1) {
+      this.qualityScale = Math.min(1, this.qualityScale + 0.25);
+      this.renderer.setPixelRatio(this.basePixelRatio * this.qualityScale);
+      this.resize();
+    }
+    // Fixed-substep simulation: each step caps dt (no death spiral), but a
+    // slow frame still advances the world in real time instead of slow
+    // motion — important on weak GPUs / software rendering.
+    let remaining = Math.min(rawDt, 0.5);
+    if (remaining <= 0) remaining = 0.016;
+    while (remaining > 0) {
+      const dt = Math.min(remaining, 1 / 30);
+      this.time += dt;
+      this.step(dt);
+      remaining -= dt;
+    }
     this.renderer.render(this.scene, this.camera);
   }
   step(dt) {
@@ -200,7 +233,10 @@ export class Game {
       game: this, state,
       start: () => this.start(),
       setTarget: (x, z) => { this.quests.target = { x, z }; this.level.setBeamTarget(x, z); },
-      render: () => { this.step(0.016); this.renderer.render(this.scene, this.camera); },
+      render: () => { this.qualityScale = 1;
+        this.renderer.setPixelRatio(this.basePixelRatio); this.resize();
+        this.step(0.016); this.renderer.shadowMap.needsUpdate = true;
+        this.renderer.render(this.scene, this.camera); },
       pose: ({ x, z, heading = 0, yaw = 0, pitch = 0.42, dist = 16, mode = 'foot', carrying = null, quest = null }) => {
         if (quest !== null) { state.started = true; this.quests.start(quest); }
         state.mode = mode;
@@ -223,6 +259,9 @@ export class Game {
         this.player.sync(1);
         document.getElementById('toast').classList.remove('show');
         this.hud.update(this.quests, '');
+        this.qualityScale = 1;
+        this.renderer.setPixelRatio(this.basePixelRatio); this.resize();
+        this.renderer.shadowMap.needsUpdate = true;
         this.renderer.render(this.scene, this.camera);
       },
     };

@@ -45,16 +45,16 @@ export class Vehicles {
   buildCar() {
     // Bubble car: rounded body, domed glass cabin, torus wheels.
     const g = new THREE.Group();
-    g.add(rbox(2.15, 0.95, 4.15, 0.42, 0xff8a80, 0, 0.82, 0));
-    g.add(ball(1.02, 0xffa79e, 0, 0.95, 1.85, 0.72));            // rounded nose
+    g.add(rbox(2.15, 0.95, 4.15, 0.42, 0xff3b30, 0, 0.82, 0));
+    g.add(ball(1.02, 0xff6b35, 0, 0.95, 1.85, 0.72));            // rounded nose
     const cabin = ball(1.12, 0xcdf1ff, 0, 1.52, -0.3, 0.78);    // glass dome
     cabin.scale.z = 1.35; g.add(cabin);
-    const roofBand = mesh(new THREE.TorusGeometry(1.08, 0.14, 10, 28), 0xff8a80, 0, 1.42, -0.3);
+    const roofBand = mesh(new THREE.TorusGeometry(1.08, 0.14, 10, 28), 0xff3b30, 0, 1.42, -0.3);
     roofBand.rotation.x = Math.PI / 2; roofBand.scale.set(1, 1.35, 1); g.add(roofBand);
     for (const sx of [-1, 1]) {
       g.add(ball(0.24, 0xffe9a3, sx * 0.68, 0.92, 2.28, 0.9));  // headlights
-      g.add(ball(0.17, 0xff6b6b, sx * 0.72, 0.92, -2.12, 0.9)); // tail lights
-      const mirror = ball(0.2, 0xff8a80, sx * 1.18, 1.55, 0.55, 0.8); g.add(mirror);
+      g.add(ball(0.17, 0xffd21f, sx * 0.72, 0.92, -2.12, 0.9)); // tail lights
+      const mirror = ball(0.2, 0xffd21f, sx * 1.18, 1.55, 0.55, 0.8); g.add(mirror);
     }
     const smile = mesh(new THREE.TorusGeometry(0.42, 0.09, 10, 24, Math.PI), 0xffffff, 0, 0.72, 2.42);
     smile.rotation.z = Math.PI; g.add(smile);                    // grille smile
@@ -65,23 +65,23 @@ export class Vehicles {
       tyre.rotation.y = Math.PI / 2; wheel.add(tyre);
       wheel.add(ball(0.24, 0xffffff, 0, 0, 0, 1));
       wheel.position.set(x, 0.52, z);
-      const fender = ball(0.62, 0xff8a80, x * 0.96, 0.78, z, 0.62); g.add(fender);
+      const fender = ball(0.62, 0xff8c1a, x * 0.96, 0.78, z, 0.62); g.add(fender);
       g.add(wheel); this.wheels.push(wheel);
     }
     // Courier parcel sign on the roof so the car reads as "yours".
-    g.add(rbox(1.35, 0.62, 0.95, 0.26, 0xffd98a, 0, 2.42, -0.3));
-    g.add(ball(0.18, 0xff8a80, 0, 2.82, -0.3));
+    g.add(rbox(1.35, 0.62, 0.95, 0.26, 0xffd21f, 0, 2.42, -0.3));
+    g.add(ball(0.18, 0xff4fa3, 0, 2.82, -0.3));
     return g;
   }
   buildBoat() {
     // Round-hulled sailboat: squashed capsule hull, curved sail, flag ball.
     const g = new THREE.Group();
-    const hull = mesh(new THREE.CapsuleGeometry(1.35, 3.4, 8, 20), 0x5aa7d6, 0, 0.62, 0);
+    const hull = mesh(new THREE.CapsuleGeometry(1.35, 3.4, 8, 20), 0x00a8cc, 0, 0.62, 0);
     hull.rotation.x = Math.PI / 2; hull.scale.set(1, 1, 0.72); g.add(hull);
     const rim = mesh(new THREE.TorusGeometry(1.28, 0.2, 12, 32), 0xffffff, 0, 1.22, 0);
     rim.rotation.x = Math.PI / 2; rim.scale.set(1, 2.15, 0.6); g.add(rim);
     const deck = ball(1.15, 0xe8c493, 0, 1.12, 0, 0.32); deck.scale.z = 2.3; g.add(deck);
-    g.add(ball(0.34, 0xff8a80, 0, 1.05, 3.05, 0.9));             // bow ball
+    g.add(ball(0.34, 0xff3b30, 0, 1.05, 3.05, 0.9));             // bow ball
     const mast = mesh(new THREE.CylinderGeometry(0.11, 0.17, 5.6, 14), 0xa9744f, 0, 3.9, 0.4);
     g.add(mast);
     g.add(ball(0.24, 0xffd98a, 0, 6.85, 0.4));
@@ -95,14 +95,26 @@ export class Vehicles {
       new THREE.MeshLambertMaterial({ color: 0xfff8ee, side: THREE.DoubleSide }));
     sail.position.set(0.14, 1.6, 0.4); sail.rotation.y = Math.PI / 2; sail.castShadow = true;
     g.add(sail);
-    const stripeShape = new THREE.Shape();
-    stripeShape.moveTo(0.1, 0.7);
-    stripeShape.quadraticCurveTo(1.5, 1.15, 2.45, 0.85);
-    stripeShape.quadraticCurveTo(1.5, 1.75, 0.25, 1.55);
-    stripeShape.quadraticCurveTo(0.15, 1.1, 0.1, 0.7);
-    const stripe = new THREE.Mesh(new THREE.ShapeGeometry(stripeShape, 12),
-      new THREE.MeshLambertMaterial({ color: 0xff8a80, side: THREE.DoubleSide }));
-    stripe.position.set(0.2, 1.6, 0.4); stripe.rotation.y = Math.PI / 2; g.add(stripe);
+    // Rainbow sail stripes: four curved bands up the sail.
+    const stripeColors = [0xff3b30, 0xff9500, 0xffd21f, 0x00b8d4];
+    stripeColors.forEach((c, i) => {
+      const y0 = 0.55 + i * 0.92, w = 2.55 - i * 0.42;
+      const shape = new THREE.Shape();
+      shape.moveTo(0.08, y0);
+      shape.quadraticCurveTo(w * 0.55, y0 + 0.42, w, y0 + 0.18);
+      shape.quadraticCurveTo(w * 0.55, y0 + 0.95, 0.14, y0 + 0.82);
+      shape.quadraticCurveTo(0.05, y0 + 0.4, 0.08, y0);
+      const band = new THREE.Mesh(new THREE.ShapeGeometry(shape, 12),
+        new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide }));
+      band.position.set(0.2, 1.6, 0.4); band.rotation.y = Math.PI / 2; g.add(band);
+    });
+    // Pennant flag at the masthead.
+    const flagShape = new THREE.Shape();
+    flagShape.moveTo(0, 0); flagShape.lineTo(1.15, -0.28); flagShape.lineTo(0, -0.56);
+    flagShape.lineTo(0, 0);
+    const pennant = new THREE.Mesh(new THREE.ShapeGeometry(flagShape),
+      new THREE.MeshLambertMaterial({ color: 0xff4fa3, side: THREE.DoubleSide }));
+    pennant.position.set(0.12, 7.05, 0.4); pennant.rotation.y = Math.PI / 2; g.add(pennant);
     const crate = mesh(new THREE.CapsuleGeometry(0.55, 0.4, 6, 16), 0xe0aa6e, 0, 1.72, -1.9);
     crate.scale.set(1, 0.92, 0.92); g.add(crate);
     const buoy = mesh(new THREE.TorusGeometry(0.42, 0.17, 10, 24), 0xffffff, 1.05, 1.5, -0.6);

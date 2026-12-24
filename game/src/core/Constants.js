@@ -36,10 +36,15 @@ export const QUESTS = [
     title: 'The Golden Parcel', hint: 'One last run home — boat, car, feet, whatever it takes!' },
 ];
 export const COIN_COUNT = 50;
-// Pastel healing-island palette (softened 2026-12-24 at Brian's request).
+// Saturated tropical palette (2026-12-24 colour pass at Brian's request:
+// "色彩不够丰富，海边的遮阳伞通常都是五颜六色的"). Still rounded and
+// cozy, but every hue is pushed vivid — turquoise sea, emerald meadows,
+// candy roofs, and a rainbow set for beach umbrellas / bunting / balloons.
 export const COLORS = {
-  sky: 0xa8e0f5, sea: 0x4fc3cf, sand: 0xf7e7bd, grass: 0x7ecb7f, grassDry: 0xa8dd8a,
-  rock: 0xb0a8b8, trunk: 0xa9744f, leaf: 0x5cb87a,
-  roof: [0xff8a80, 0xffb26b, 0x7fd4e8, 0xf6a5d8, 0x7fe0c3, 0xffe082],
-  wall: [0xfff8ee, 0xffeedd, 0xeef7ff, 0xfff2f7],
+  sky: 0x8fd8f7, sea: 0x14b8cc, sand: 0xf9df9e, grass: 0x46bd5c, grassDry: 0x8fd94f,
+  rock: 0x9d8fb0, trunk: 0x9a6538, leaf: 0x2fae5f,
+  roof: [0xff4757, 0xff8c1a, 0x00b8d4, 0xff4fa3, 0x2ed573, 0xffc312, 0x9b5de5, 0x3867ff],
+  wall: [0xfff3d6, 0xffe3ec, 0xdff4ff, 0xe2ffd9, 0xfff0d9, 0xf3e8ff],
+  // Rainbow set: beach umbrellas, towels, bunting flags, balloons, sail stripes.
+  vivid: [0xff3b30, 0xff9500, 0xffd21f, 0x2ed573, 0x00b8d4, 0x3867ff, 0x9b5de5, 0xff4fa3],
 };

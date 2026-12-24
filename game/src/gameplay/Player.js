@@ -13,10 +13,10 @@ export class Player {
       const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), mat(c));
       m.position.set(x, y, z); m.scale.y = sy; m.castShadow = true; g.add(m); return m;
     };
-    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.56, 0.62, 6, 16), mat(0x5aa7d6));
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.56, 0.62, 6, 16), mat(0x0096ff));
     body.position.y = 1.02; body.castShadow = true; g.add(body);
     ball(0.34, 0xffffff, 0, 0.92, 0.42, 1.15);                 // belly patch
-    const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.17, 12, 24), mat(0xff8a80));
+    const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.17, 12, 24), mat(0xff3b30));
     scarf.rotation.x = Math.PI / 2; scarf.position.y = 1.62; scarf.castShadow = true; g.add(scarf);
     ball(0.52, 0xffd9ae, 0, 2.12, 0);                          // head
     for (const sx of [-1, 1]) {
@@ -24,21 +24,21 @@ export class Player {
       ball(0.14, 0xffb3ba, sx * 0.34, 1.98, 0.4, 0.8);        // cheeks
     }
     const capTop = new THREE.Mesh(
-      new THREE.SphereGeometry(0.56, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xff8a80));
+      new THREE.SphereGeometry(0.56, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xff3b30));
     capTop.position.y = 2.22; capTop.castShadow = true; g.add(capTop);
     ball(0.16, 0xffffff, 0, 2.82, 0);                          // cap pompom
-    const brim = ball(0.42, 0xff8a80, 0, 2.26, 0.5, 0.28); brim.scale.z = 0.85;
+    const brim = ball(0.42, 0xff3b30, 0, 2.26, 0.5, 0.28); brim.scale.z = 0.85;
     // Rounded backpack: capsule squashed + flap ball + pocket.
-    const pack = new THREE.Mesh(new THREE.CapsuleGeometry(0.46, 0.55, 6, 16), mat(0xffb26b));
+    const pack = new THREE.Mesh(new THREE.CapsuleGeometry(0.46, 0.55, 6, 16), mat(0xff9500));
     pack.position.set(0, 1.22, -0.58); pack.scale.z = 0.62; pack.castShadow = true; g.add(pack);
-    ball(0.3, 0xffcf99, 0, 1.52, -0.82, 0.7);
+    ball(0.3, 0xffd21f, 0, 1.52, -0.82, 0.7);
     ball(0.2, 0xffffff, 0, 1.02, -0.88, 0.85);
     this.legL = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.42, 4, 12), mat(0x5b6b82));
     this.legR = this.legL.clone();
     this.legL.position.set(-0.27, 0.42, 0); this.legR.position.set(0.27, 0.42, 0);
     g.add(this.legL, this.legR);
-    for (const sx of [-1, 1]) ball(0.24, 0xff8a80, sx * 0.27, 0.16, 0.1, 0.62); // shoes
-    this.armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.5, 4, 12), mat(0x5aa7d6));
+    for (const sx of [-1, 1]) ball(0.24, 0xff3b30, sx * 0.27, 0.16, 0.1, 0.62); // shoes
+    this.armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.5, 4, 12), mat(0x0096ff));
     this.armR = this.armL.clone();
     this.armL.position.set(-0.7, 1.22, 0); this.armR.position.set(0.7, 1.22, 0);
     g.add(this.armL, this.armR);
@@ -49,7 +49,7 @@ export class Player {
     bundle.scale.set(1, 0.92, 0.92); bundle.castShadow = true; this.parcel.add(bundle);
     const ribbon = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.09, 10, 24), mat(0xfff3d6));
     ribbon.rotation.y = Math.PI / 2; this.parcel.add(ribbon);
-    const bow = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), mat(0xff8a80));
+    const bow = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), mat(0xff3b30));
     bow.position.y = 0.55; this.parcel.add(bow);
     this.parcel.position.set(0, 1.12, 0.82);
     this.parcel.visible = false;
