@@ -20,18 +20,38 @@ export class Game {
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.12;
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x87ceeb);
-    this.scene.fog = new THREE.Fog(0xa8d8f0, 180, 460);
+    this.scene.background = new THREE.Color(0xa8e0f5);
+    this.scene.fog = new THREE.Fog(0xcdeef7, 190, 480);
+    // Gradient sky dome: soft blue up top melting into warm cream horizon.
+    this.skyUniforms = {
+      top: { value: new THREE.Color(0x7ecdf0) },
+      horizon: { value: new THREE.Color(0xfff1d6) },
+    };
+    const skyDome = new THREE.Mesh(
+      new THREE.SphereGeometry(820, 24, 14),
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide, depthWrite: false, fog: false,
+        uniforms: this.skyUniforms,
+        vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: 'uniform vec3 top; uniform vec3 horizon; varying vec3 vP;' +
+          'void main(){ float t = smoothstep(-0.06, 0.5, normalize(vP).y);' +
+          ' gl_FragColor = vec4(mix(horizon, top, t), 1.0); }',
+      }));
+    this.scene.add(skyDome);
     this.camera = new THREE.PerspectiveCamera(CAMERA.fov, 1, 0.1, 900);
-    this.sun = new THREE.DirectionalLight(0xfff2d9, 2.6);
+    this.sun = new THREE.DirectionalLight(0xffe3b3, 2.5);
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun.shadow.radius = 1; // soft edges (larger values tank fill rate)
+    this.sun.shadow.bias = -0.0004;
+    this.sun.shadow.mapSize.set(768, 768);
     this.sun.shadow.camera.left = -70; this.sun.shadow.camera.right = 70;
     this.sun.shadow.camera.top = 70; this.sun.shadow.camera.bottom = -70;
     this.sun.shadow.camera.far = 320;
     this.scene.add(this.sun, this.sun.target);
-    this.scene.add(new THREE.HemisphereLight(0xbfe8ff, 0x6a9a5a, 1.15));
+    this.scene.add(new THREE.HemisphereLight(0xd8f2ff, 0x9ed69a, 1.25));
 
     this.level = new LevelBuilder(this.scene);
     this.player = new Player(this.scene);
@@ -51,6 +71,7 @@ export class Game {
       if (e.code === 'KeyH' && state.mode === 'car') bus.emit(Events.SOUND, 'horn');
     });
     this.quests.start(0);
+    this.renderer.compile(this.scene, this.camera); // warm shaders before play
     this.exposeHooks();
     this.renderer.setAnimationLoop(() => this.frame());
   }
@@ -153,9 +174,14 @@ export class Game {
     this.sun.target.position.set(px, 0, pz);
     const day = Math.min(1, Math.max(0.25, elev + 0.45));
     this.sun.intensity = 1.1 + day * 1.7;
-    const sky = new THREE.Color(0x87ceeb).lerp(new THREE.Color(0xffb37a), Math.max(0, 0.55 - elev) * 0.9);
-    this.scene.background.copy(sky);
-    this.scene.fog.color.copy(sky).lerp(new THREE.Color(0xffffff), 0.35);
+    const dusk = Math.max(0, 0.55 - elev) * 0.9;
+    const skyTop = new THREE.Color(0x7ecdf0).lerp(new THREE.Color(0x8a7ec9), dusk);
+    const skyHorizon = new THREE.Color(0xfff1d6).lerp(new THREE.Color(0xffc4a3), dusk);
+    this.skyUniforms.top.value.copy(skyTop);
+    this.skyUniforms.horizon.value.copy(skyHorizon);
+    this.scene.background.copy(skyTop);
+    this.scene.fog.color.copy(skyHorizon).lerp(new THREE.Color(0xffffff), 0.3);
+    this.sun.color.set(0xffe3b3).lerp(new THREE.Color(0xffb37a), dusk);
   }
   updateCamera(dt) {
     const p = state.player;

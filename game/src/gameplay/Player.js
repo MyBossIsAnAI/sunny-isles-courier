@@ -6,31 +6,54 @@ import { groundHeight } from '../level/Terrain.js';
 
 export class Player {
   constructor(scene) {
+    // Chibi courier: big round head, cheeks, scarf torus, rounded pack.
     const g = new THREE.Group();
     const mat = (c) => new THREE.MeshLambertMaterial({ color: c });
-    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.52, 0.75, 6, 12), mat(0x0984e3));
-    body.position.y = 1.05; body.castShadow = true; g.add(body);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.44, 14, 12), mat(0xffcf9e));
-    head.position.y = 2.05; head.castShadow = true; g.add(head);
-    const capTop = new THREE.Mesh(new THREE.SphereGeometry(0.47, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xee5253));
-    capTop.position.y = 2.14; g.add(capTop);
-    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.08, 14), mat(0xee5253));
-    brim.position.set(0, 2.16, 0.42); brim.scale.z = 0.75; g.add(brim);
-    const pack = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.0, 0.42), mat(0xff9f43));
-    pack.position.set(0, 1.25, -0.55); pack.castShadow = true; g.add(pack);
-    this.legL = new THREE.Mesh(new THREE.CapsuleGeometry(0.19, 0.5, 4, 8), mat(0x2f3542));
+    const ball = (r, c, x, y, z, sy = 1) => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), mat(c));
+      m.position.set(x, y, z); m.scale.y = sy; m.castShadow = true; g.add(m); return m;
+    };
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.56, 0.62, 6, 16), mat(0x5aa7d6));
+    body.position.y = 1.02; body.castShadow = true; g.add(body);
+    ball(0.34, 0xffffff, 0, 0.92, 0.42, 1.15);                 // belly patch
+    const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.17, 12, 24), mat(0xff8a80));
+    scarf.rotation.x = Math.PI / 2; scarf.position.y = 1.62; scarf.castShadow = true; g.add(scarf);
+    ball(0.52, 0xffd9ae, 0, 2.12, 0);                          // head
+    for (const sx of [-1, 1]) {
+      ball(0.07, 0x3a3f4a, sx * 0.19, 2.18, 0.47);             // eyes
+      ball(0.14, 0xffb3ba, sx * 0.34, 1.98, 0.4, 0.8);        // cheeks
+    }
+    const capTop = new THREE.Mesh(
+      new THREE.SphereGeometry(0.56, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xff8a80));
+    capTop.position.y = 2.22; capTop.castShadow = true; g.add(capTop);
+    ball(0.16, 0xffffff, 0, 2.82, 0);                          // cap pompom
+    const brim = ball(0.42, 0xff8a80, 0, 2.26, 0.5, 0.28); brim.scale.z = 0.85;
+    // Rounded backpack: capsule squashed + flap ball + pocket.
+    const pack = new THREE.Mesh(new THREE.CapsuleGeometry(0.46, 0.55, 6, 16), mat(0xffb26b));
+    pack.position.set(0, 1.22, -0.58); pack.scale.z = 0.62; pack.castShadow = true; g.add(pack);
+    ball(0.3, 0xffcf99, 0, 1.52, -0.82, 0.7);
+    ball(0.2, 0xffffff, 0, 1.02, -0.88, 0.85);
+    this.legL = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.42, 4, 12), mat(0x5b6b82));
     this.legR = this.legL.clone();
-    this.legL.position.set(-0.26, 0.42, 0); this.legR.position.set(0.26, 0.42, 0);
+    this.legL.position.set(-0.27, 0.42, 0); this.legR.position.set(0.27, 0.42, 0);
     g.add(this.legL, this.legR);
-    this.armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.55, 4, 8), mat(0x0984e3));
+    for (const sx of [-1, 1]) ball(0.24, 0xff8a80, sx * 0.27, 0.16, 0.1, 0.62); // shoes
+    this.armL = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.5, 4, 12), mat(0x5aa7d6));
     this.armR = this.armL.clone();
-    this.armL.position.set(-0.68, 1.25, 0); this.armR.position.set(0.68, 1.25, 0);
+    this.armL.position.set(-0.7, 1.22, 0); this.armR.position.set(0.7, 1.22, 0);
     g.add(this.armL, this.armR);
-    this.parcel = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.8, 0.95), mat(0xd9a05b));
-    this.parcel.position.set(0, 1.15, 0.78); this.parcel.castShadow = true;
-    const tape = new THREE.Mesh(new THREE.BoxGeometry(0.97, 0.2, 0.97), mat(0xfff3d6));
-    this.parcel.add(tape);
+    ball(0.18, 0xffd9ae, -0.72, 0.82, 0); ball(0.18, 0xffd9ae, 0.72, 0.82, 0); // hands
+    // Parcel: squashed capsule bundle with a ribbon torus — no sharp box.
+    this.parcel = new THREE.Group();
+    const bundle = new THREE.Mesh(new THREE.CapsuleGeometry(0.5, 0.42, 6, 16), mat(0xe0aa6e));
+    bundle.scale.set(1, 0.92, 0.92); bundle.castShadow = true; this.parcel.add(bundle);
+    const ribbon = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.09, 10, 24), mat(0xfff3d6));
+    ribbon.rotation.y = Math.PI / 2; this.parcel.add(ribbon);
+    const bow = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), mat(0xff8a80));
+    bow.position.y = 0.55; this.parcel.add(bow);
+    this.parcel.position.set(0, 1.12, 0.82);
     this.parcel.visible = false;
+    this.parcelBundle = bundle;
     g.add(this.parcel);
     this.group = g;
     this.walkPhase = 0;
@@ -39,7 +62,7 @@ export class Player {
   }
   setCarrying(on, golden = false) {
     this.parcel.visible = on;
-    this.parcel.material.color.set(golden ? 0xffd32a : 0xd9a05b);
+    this.parcelBundle.material.color.set(golden ? 0xffd98a : 0xe0aa6e);
   }
   // moveX/moveZ are camera-relative; heading turns toward travel direction.
   update(dt, input, camYaw, colliders) {

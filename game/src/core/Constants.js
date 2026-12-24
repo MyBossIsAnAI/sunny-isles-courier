@@ -36,8 +36,10 @@ export const QUESTS = [
     title: 'The Golden Parcel', hint: 'One last run home — boat, car, feet, whatever it takes!' },
 ];
 export const COIN_COUNT = 50;
+// Pastel healing-island palette (softened 2026-12-24 at Brian's request).
 export const COLORS = {
-  sky: 0x87ceeb, sea: 0x1e9bb8, sand: 0xf6e3a1, grass: 0x58b368, grassDry: 0x8fce62,
-  rock: 0x8d8d9e, trunk: 0x8a5a33, leaf: 0x2e9e5b, roof: [0xee5253, 0xff9f43, 0x48dbfb, 0xf368e0, 0x1dd1a1, 0xf7e731],
-  wall: [0xfff6e5, 0xffe8d6, 0xe8f6ff, 0xfff0f6],
+  sky: 0xa8e0f5, sea: 0x4fc3cf, sand: 0xf7e7bd, grass: 0x7ecb7f, grassDry: 0xa8dd8a,
+  rock: 0xb0a8b8, trunk: 0xa9744f, leaf: 0x5cb87a,
+  roof: [0xff8a80, 0xffb26b, 0x7fd4e8, 0xf6a5d8, 0x7fe0c3, 0xffe082],
+  wall: [0xfff8ee, 0xffeedd, 0xeef7ff, 0xfff2f7],
 };
